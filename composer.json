@@ -9,8 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.0",
-        "barryvdh/laravel-dompdf": "^1.0",
-        "codedge/laravel-fpdf": "^1.7",
+        "barryvdh/laravel-dompdf": "^2.0",
         "crabbly/fpdf-laravel": "^1.0",
         "doctrine/dbal": "^2.0",
         "fideloper/proxy": "^4.4",
@@ -33,7 +32,10 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        }
     },
     "extra": {
         "laravel": {
@@ -59,7 +61,7 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "App\\Console\\ComposerScripts::discoverPackages"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
