@@ -1,0 +1,21 @@
+# Used when the web server's document root is the project root instead of
+# public/ (e.g. Hostinger subdomains pointing at public_html/<folder>).
+# Every request is served from public/, so files such as .env, composer.json,
+# artisan, vendor/ and storage/ are never reachable from the browser.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep the Authorization header (JWT) when passing the request on.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite, refuse everything rather than expose the project files.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
