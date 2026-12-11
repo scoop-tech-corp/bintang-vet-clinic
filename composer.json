@@ -9,7 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.0",
-        "barryvdh/laravel-dompdf": "^1.0",
+        "barryvdh/laravel-dompdf": "^2.0",
         "crabbly/fpdf-laravel": "^1.0",
         "doctrine/dbal": "^2.0",
         "fideloper/proxy": "^4.4",
