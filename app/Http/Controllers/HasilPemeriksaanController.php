@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 use Validator;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\JpegEncoder;
 
 class HasilPemeriksaanController extends Controller
 {
@@ -563,7 +564,7 @@ class HasilPemeriksaanController extends Controller
                     $name = pathinfo($fil->hashName(), PATHINFO_FILENAME) . '.jpg';
 
                     // Baca gambar
-                    $image = $manager->read($fil->getPathname());
+                    $image = $manager->decodePath($fil->getPathname());
 
                     // Resize maksimal 1920 x 1920
                     $image->scaleDown(
@@ -572,7 +573,7 @@ class HasilPemeriksaanController extends Controller
                     );
 
                     // Kompres gambar dengan kualitas 85%
-                    $encoded = $image->toJpeg(quality: 85);
+                    $encoded = $image->encode(new JpegEncoder(quality: 85));
 
                     // Simpan gambar hasil kompresi
                     $path = public_path('image_check_up_result/' . $name);
@@ -2075,7 +2076,7 @@ class HasilPemeriksaanController extends Controller
                 $name = pathinfo($fil->hashName(), PATHINFO_FILENAME) . '.jpg';
 
                 // Baca gambar
-                $image = $manager->read($fil->getPathname());
+                $image = $manager->decodePath($fil->getPathname());
 
                 // Resize gambar maksimal 1920x1920
                 // Tidak akan memperbesar gambar yang ukurannya kecil
@@ -2085,7 +2086,7 @@ class HasilPemeriksaanController extends Controller
                 );
 
                 // Compress gambar dengan kualitas 80%
-                $encoded = $image->toJpeg(quality: 80);
+                $encoded = $image->encode(new JpegEncoder(quality: 80));
 
                 // Simpan gambar hasil kompresi
                 $path = public_path('image_check_up_result/' . $name);
