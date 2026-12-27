@@ -186,9 +186,11 @@ class RekapKeseluruhanController extends Controller
     }
 
     /**
-     * Fetch total omset per branch per period.
-     * Formula mirrors LaporanKeuanganMingguanController (diff>0 block, line 230-231):
-     *   price_overall = medicine + service + petshop_with_clinic + petshop
+     * Fetch total omset (net of discount) per branch per period.
+     *   omset = (medicine - medicine_discount) + (service - service_discount)
+     *         + petshop_with_clinic + petshop
+     * Discounts (amount_discount) only exist on medicine & service payments;
+     * they are summed the same way RekapController does (SUM(amount_discount)).
      * Single UNION ALL query per connection for efficiency.
      */
     private function fetchNetByBranchAndPeriod(
@@ -215,7 +217,8 @@ class RekapKeseluruhanController extends Controller
             $sql = "
                 SELECT branch_id, period, SUM(total) AS total FROM (
                     SELECT b.id AS branch_id, {$gMed} AS period,
-                        SUM(CASE WHEN lopm.quantity = 0 THEN pmg.selling_price ELSE pmg.selling_price * lopm.quantity END) AS total
+                        SUM(CASE WHEN lopm.quantity = 0 THEN pmg.selling_price ELSE pmg.selling_price * lopm.quantity END)
+                            - SUM(IFNULL(lopm.amount_discount, 0)) AS total
                     FROM list_of_payments lop
                     JOIN list_of_payment_medicine_groups lopm ON lop.id = lopm.list_of_payment_id
                     JOIN price_medicine_groups pmg ON lopm.medicine_group_id = pmg.id
@@ -227,7 +230,7 @@ class RekapKeseluruhanController extends Controller
                     UNION ALL
 
                     SELECT b.id AS branch_id, {$gSvc} AS period,
-                        SUM(dsp.price_overall) AS total
+                        SUM(dsp.price_overall) - SUM(IFNULL(lops.amount_discount, 0)) AS total
                     FROM list_of_payments lop2
                     JOIN check_up_results cur ON lop2.check_up_result_id = cur.id
                     JOIN list_of_payment_services lops ON cur.id = lops.check_up_result_id
