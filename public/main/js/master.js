@@ -74,6 +74,13 @@ $(document).ready(function() {
       }
     }
 
+    // Stock opname untuk admin, dokter, dan kasir (role resepsionis)
+    if (['admin', 'dokter', 'resepsionis'].includes(role)) {
+      $('.menuStockOpname').show();
+    } else if (window.location.pathname === '/stock-opname') {
+      location.href = $('.baseUrl').val() + '/unauthorized';
+    }
+
     if (role === 'admin') {
       $('.menuPasien').show();   $('.menuPendaftaran').show();
       $('.menuDokter').show();   $('.menuTindakan').show();

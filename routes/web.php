@@ -73,6 +73,10 @@ Route::get('/pembagian-harga-kelompok-obat', function () {
 	return view('gudang.pembagian-harga-kelompok-obat.index');
 });
 
+Route::get('/stock-opname', function () {
+	return view('stock-opname.index');
+});
+
 Route::get('/kategori-jasa', function () {
 	return view('layanan.kategori-jasa.index');
 });

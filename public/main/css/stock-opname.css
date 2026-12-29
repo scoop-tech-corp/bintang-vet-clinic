@@ -1,0 +1,41 @@
+.so-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin: 20px 0 0;
+}
+.so-toolbar .form-group { margin-bottom: 0; }
+.so-toolbar .so-branch  { width: 300px; }
+.so-toolbar .so-search  { width: 220px; }
+.so-toolbar .so-export  { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+
+.so-qty       { font-weight: 700; font-size: 16px; }
+.so-qty-empty { color: #999; font-style: italic; }
+.so-plus      { color: #00a65a; font-weight: 700; }
+.so-minus     { color: #dd4b39; font-weight: 700; }
+
+.so-branch-list {
+  max-height: 170px;
+  overflow-y: auto;
+  border: 1px solid #d2d6de;
+  padding: 8px 12px;
+}
+.so-branch-list label { display: block; font-weight: 400; margin-bottom: 4px; }
+
+.so-product-row td { padding: 4px !important; }
+
+@media (max-width: 767px) {
+  .so-toolbar .form-group, .so-toolbar .so-branch, .so-toolbar .so-search,
+  .so-toolbar .so-export, .so-toolbar .btn { width: 100%; margin-left: 0; }
+
+  /* Setiap produk menjadi kartu supaya tombol terlihat tanpa menggeser tabel */
+  .so-product-table thead, .so-product-table .so-no { display: none; }
+  .so-product-table tr { display: block; padding: 10px; border-bottom: 1px solid #ddd; }
+  .so-product-table td { display: block; border: 0 !important; padding: 2px 0 !important; white-space: normal; }
+  .so-product-table .so-name { font-weight: 700; }
+  .so-product-table td[data-label]:before { content: attr(data-label) ": "; color: #777; }
+  .so-product-table td br { display: none; }
+  .so-product-table td small { margin-left: 6px; }
+  .so-product-table .so-actions { padding-top: 8px !important; }
+}

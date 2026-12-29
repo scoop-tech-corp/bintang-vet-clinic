@@ -100,6 +100,16 @@ Route::group(['middleware' => ['api']], function () {
         Route::get('daftar-barang-petshop/download-template', 'DaftarBarangPetshopController@download_template');
         Route::post('daftar-barang-petshop/upload', 'DaftarBarangPetshopController@upload_template');
 
+        //stock opname
+        Route::get('stock-opname', 'StockOpnameController@index');
+        Route::post('stock-opname', 'StockOpnameController@create');
+        Route::put('stock-opname', 'StockOpnameController@update');
+        Route::delete('stock-opname', 'StockOpnameController@delete');
+        Route::get('stock-opname/cabang', 'StockOpnameController@branches');
+        Route::put('stock-opname/jumlah', 'StockOpnameController@updateQuantity');
+        Route::get('stock-opname/riwayat', 'StockOpnameController@history');
+        Route::get('stock-opname/generate-excel', 'StockOpnameController@generateExcel');
+
         //kategori jasa
         Route::get('kategori-jasa', 'KategoriJasaController@index');
         Route::post('kategori-jasa', 'KategoriJasaController@create');
