@@ -63,6 +63,7 @@
             <th>No</th>
             <th>Produk</th>
             <th>Jumlah</th>
+            <th>Batas Minimal</th>
             <th>Satuan</th>
             <th>Keterangan</th>
             <th>Terakhir Diubah</th>
@@ -71,15 +72,17 @@
         </thead>
         <tbody>
           <tr v-if="!filteredProducts.length" class="text-center">
-            <td colspan="7">@{{ emptyText }}</td>
+            <td colspan="8">@{{ emptyText }}</td>
           </tr>
           <tr v-for="(p, i) in filteredProducts" :key="p.id">
             <td class="so-no">@{{ i + 1 }}</td>
             <td class="so-name">@{{ p.product_name }}</td>
             <td data-label="Jumlah" class="so-nowrap">
-              <span v-if="p.quantity !== null" class="so-qty">@{{ formatNumber(p.quantity) }}</span>
+              <span v-if="p.quantity !== null" class="so-qty" :class="{ 'so-qty-low': isLow(p) }">@{{ formatNumber(p.quantity) }}</span>
               <span v-else class="so-qty-empty">Belum dihitung</span>
+              <span v-if="isLow(p)" class="label label-danger">Stok menipis</span>
             </td>
+            <td data-label="Batas minimal">@{{ p.min_quantity === null ? '-' : formatNumber(p.min_quantity) }}</td>
             <td data-label="Satuan">@{{ p.unit || '-' }}</td>
             <td data-label="Keterangan" class="so-note">@{{ p.note || '-' }}</td>
             <td data-label="Terakhir diubah" class="so-nowrap">@{{ p.updated_at }}<br><small class="text-muted">@{{ p.updated_by }}</small></td>
@@ -198,7 +201,7 @@
               <label>Produk</label>
               <a href="#" class="pull-right" @click.prevent="togglePaste">@{{ paste.open ? 'Tutup' : 'Tempel dari Excel' }}</a>
               <div v-if="paste.open" class="so-paste">
-                <p class="text-muted">Salin baris di Excel dengan urutan kolom: Nama Produk, Satuan, Jumlah, Keterangan. Cukup nama produk saja juga bisa.</p>
+                <p class="text-muted">Salin baris di Excel dengan urutan kolom: Nama Produk, Satuan, Jumlah, Batas Minimal, Keterangan. Cukup nama produk saja juga bisa.</p>
                 <textarea id="so-paste" class="form-control" rows="6" v-model="paste.text" placeholder="Tempel di sini" aria-label="Tempel daftar produk dari Excel"></textarea>
                 <button type="button" class="btn btn-sm btn-info" @click="applyPaste" :disabled="!paste.text.trim()">Masukkan ke daftar</button>
               </div>
@@ -206,15 +209,16 @@
               <div class="table-responsive">
                 <table class="table so-add-table">
                   <thead>
-                    <tr><th>Nama Produk</th><th style="width:120px">Satuan</th><th style="width:110px">Jumlah Awal</th><th style="width:170px">Keterangan</th><th style="width:40px"></th></tr>
+                    <tr><th>Nama Produk</th><th style="width:120px">Satuan</th><th style="width:110px">Jumlah Awal</th><th style="width:120px">Batas Minimal</th><th style="width:160px">Keterangan</th><th style="width:40px"></th></tr>
                   </thead>
                   <tbody>
                     <tr v-for="(row, i) in addForm.products" :key="i" class="so-product-row">
-                      <td data-label="Nama Produk"><input type="text" class="form-control" v-model="row.product_name" maxlength="150" aria-label="Nama produk"></td>
+                      <td data-label="Nama Produk" class="so-wide"><input type="text" class="form-control" v-model="row.product_name" maxlength="150" aria-label="Nama produk"></td>
                       <td data-label="Satuan"><input type="text" class="form-control" v-model="row.unit" maxlength="30" placeholder="box, botol" aria-label="Satuan"></td>
                       <td data-label="Jumlah Awal"><input type="text" class="form-control" v-model="row.quantity" placeholder="Opsional" aria-label="Jumlah awal"></td>
-                      <td data-label="Keterangan"><input type="text" class="form-control" v-model="row.note" maxlength="191" placeholder="Opsional" aria-label="Keterangan"></td>
-                      <td><button type="button" class="btn btn-default" @click="addForm.products.splice(i, 1)" :disabled="addForm.products.length === 1" aria-label="Hapus baris"><i class="fa fa-times"></i></button></td>
+                      <td data-label="Batas Minimal"><input type="text" class="form-control" v-model="row.min_quantity" placeholder="Opsional" aria-label="Batas minimal"></td>
+                      <td data-label="Keterangan" class="so-wide"><input type="text" class="form-control" v-model="row.note" maxlength="191" placeholder="Opsional" aria-label="Keterangan"></td>
+                      <td class="so-remove"><button type="button" class="btn btn-default" @click="addForm.products.splice(i, 1)" :disabled="addForm.products.length === 1" aria-label="Hapus baris"><i class="fa fa-times"></i></button></td>
                     </tr>
                   </tbody>
                 </table>
@@ -247,6 +251,11 @@
             <div class="form-group">
               <label for="so-edit-unit">Satuan</label>
               <input id="so-edit-unit" type="text" class="form-control" v-model="editForm.unit" maxlength="30">
+            </div>
+            <div class="form-group">
+              <label for="so-edit-min">Batas Minimal Stok</label>
+              <input id="so-edit-min" type="text" class="form-control" v-model="editForm.min_quantity" placeholder="Contoh: 5" autocomplete="off">
+              <p class="help-block">Produk ditandai "Stok menipis" kalau jumlahnya sama dengan atau di bawah angka ini. Kosongkan kalau tidak perlu.</p>
             </div>
             <p v-if="formError" class="text-danger">@{{ formError }}</p>
           </div>

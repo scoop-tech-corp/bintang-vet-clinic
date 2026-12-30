@@ -5,6 +5,7 @@ const STOCK_OPNAME_HEADERS = {
   product_name: /^(nama|nama (produk|barang|obat)|produk|barang)$/i,
   unit: /^(satuan|unit)$/i,
   quantity: /^(jumlah|jumlah awal|stok|qty)$/i,
+  min_quantity: /^(batas|limit|batas minimal|batas minimum|minimal|minimum|min|(stok|jumlah) (minimal|minimum)|batas minimal stok|limit barang)$/i,
   note: /^(keterangan|ket|catatan)\.?$/i,
 };
 
@@ -35,7 +36,7 @@ function parseExcelText(text) {
 
 function productsFromExcel(text) {
   const rows = parseExcelText(text);
-  let columns = { product_name: 0, unit: 1, quantity: 2, note: 3 };
+  let columns = { product_name: 0, unit: 1, quantity: 2, min_quantity: 3, note: 4 };
 
   if (rows.length) {
     const found = {};
@@ -51,7 +52,13 @@ function productsFromExcel(text) {
 
   return rows.map(cells => {
     const value = field => (columns[field] === undefined ? '' : cells[columns[field]] || '');
-    return { product_name: value('product_name'), unit: value('unit'), quantity: value('quantity'), note: value('note') };
+    return {
+      product_name: value('product_name'),
+      unit: value('unit'),
+      quantity: value('quantity'),
+      min_quantity: value('min_quantity'),
+      note: value('note'),
+    };
   }).filter(p => p.product_name);
 }
 
@@ -75,7 +82,7 @@ new Vue({
     quantityForm: { type: 'hitung', quantity: '', note: '' },
     addForm: { branch_keys: [], products: [] },
     paste: { open: false, text: '', message: '' },
-    editForm: { product_name: '', unit: '' },
+    editForm: { product_name: '', unit: '', min_quantity: '' },
     formError: '',
     histories: [],
     historyTotal: 0,
@@ -200,7 +207,7 @@ new Vue({
     },
 
     newRow() {
-      return { product_name: '', unit: '', quantity: '', note: '' };
+      return { product_name: '', unit: '', quantity: '', min_quantity: '', note: '' };
     },
     openAdd() {
       this.addForm = { branch_keys: this.branchKey ? [this.branchKey] : [], products: [this.newRow()] };
@@ -220,7 +227,7 @@ new Vue({
       const pasted = productsFromExcel(this.paste.text);
       if (!pasted.length) { this.formError = 'Tidak ada nama produk yang terbaca dari teks yang ditempel.'; return; }
 
-      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.note);
+      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.min_quantity || p.note);
       const names = new Set(products.map(p => p.product_name.trim().toLowerCase()));
       let added = 0;
       pasted.forEach(p => {
@@ -245,7 +252,7 @@ new Vue({
     },
     saveProducts() {
       if (this.paste.text.trim()) { this.formError = 'Klik "Masukkan ke daftar" dulu supaya data yang ditempel ikut tersimpan.'; return; }
-      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.note);
+      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.min_quantity || p.note);
       if (!this.addForm.branch_keys.length) { this.formError = 'Pilih minimal satu cabang.'; return; }
       if (!products.length) { this.formError = 'Isi minimal satu nama produk.'; return; }
       this.submit(this.http.post('', { branch_keys: this.addForm.branch_keys, products }), '#modal-so-add');
@@ -253,11 +260,18 @@ new Vue({
 
     openEdit(product) {
       this.selected = product;
-      this.editForm = { product_name: product.product_name, unit: product.unit || '' };
+      this.editForm = {
+        product_name: product.product_name,
+        unit: product.unit || '',
+        min_quantity: this.minInput(product),
+      };
       this.openModal('#modal-so-edit');
     },
     saveEdit() {
-      this.submit(this.http.put('', { branch_key: this.branchKey, id: this.selected.id, ...this.editForm }), '#modal-so-edit');
+      const data = { branch_key: this.branchKey, id: this.selected.id, ...this.editForm };
+      // Batas yang tidak diubah tidak dikirim, karena pecahan seperti 0,333 tidak bisa diketik ulang persis
+      if (data.min_quantity === this.minInput(this.selected)) delete data.min_quantity;
+      this.submit(this.http.put('', data), '#modal-so-edit');
     },
     removeProduct(product) {
       if (!confirm(`Hapus produk "${product.product_name}" dari cabang ini?`)) return;
@@ -310,6 +324,13 @@ new Vue({
     },
     errorText(err, fallback) {
       return (err.response && err.response.data && err.response.data.message) || fallback;
+    },
+    minInput(product) {
+      return product.min_quantity === null ? '' : String(product.min_quantity).replace('.', ',');
+    },
+    // Sama seperti Daftar Barang: stok yang tepat di batas sudah dianggap menipis
+    isLow(product) {
+      return product.quantity !== null && product.min_quantity !== null && product.quantity <= product.min_quantity;
     },
     formatNumber(value) {
       return Number(value).toLocaleString('id-ID', { maximumFractionDigits: 3 });

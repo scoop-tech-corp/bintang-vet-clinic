@@ -70,8 +70,10 @@ class StockOpnameTest extends TestCase
     private function migrateOn(string $connection): void
     {
         require_once database_path('migrations/2026_12_29_000001_create_stock_opname_tables.php');
+        require_once database_path('migrations/2026_12_30_000001_add_min_quantity_to_stock_opname_products_table.php');
         DB::setDefaultConnection($connection);
         (new \CreateStockOpnameTables())->up();
+        (new \AddMinQuantityToStockOpnameProductsTable())->up();
         DB::setDefaultConnection('mysql');
     }
 
@@ -212,6 +214,42 @@ class StockOpnameTest extends TestCase
         $this->assertContains('DATA TIDAK DAPAT DIAMBIL', array_column($sheets['Ringkasan'], 1));
     }
 
+    public function testMinimumStockIsOptionalAndOnlyChangesWhenSent()
+    {
+        $this->addProduct(['product_name' => 'F4', 'quantity' => '10', 'min_quantity' => '5'], ['mysql:1', 'mysql_third:1']);
+        $this->addProduct(['product_name' => 'Rabies']);
+        $this->as('admin')->getJson('/api/stock-opname?branch_key=mysql:1')->assertJsonPath('*.min_quantity', [5, null]);
+        $this->as('admin')->getJson('/api/stock-opname?branch_key=mysql_third:1')->assertJsonPath('0.min_quantity', 5);
+
+        $edit = ['branch_key' => 'mysql:1', 'id' => 1, 'product_name' => 'F4', 'unit' => 'box'];
+        $this->as('admin')->putJson('/api/stock-opname', $edit)->assertOk();
+        $this->assertEquals(5, DB::table('stock_opname_products')->where('id', 1)->value('min_quantity'));
+        $this->as('admin')->putJson('/api/stock-opname', $edit + ['min_quantity' => '1.000'])->assertStatus(422);
+        $this->as('admin')->putJson('/api/stock-opname', $edit + ['min_quantity' => '2,5'])->assertOk();
+
+        $sheet = $this->sheets('/api/stock-opname/generate-excel?branch_key=mysql:1&month=' . date('Y-m'))['Bintaro'];
+        $this->assertSame('Batas Minimal', $sheet[4][7]);
+        $this->assertEquals([10, 2.5], array_slice($sheet[5], 6, 2));
+
+        // Mengubah jumlah tidak menyentuh batas, dan input kosong menghapusnya
+        $this->setQuantity('dokter', 'hitung', '1')->assertOk();
+        $this->assertEquals(2.5, DB::table('stock_opname_products')->where('id', 1)->value('min_quantity'));
+        $this->as('admin')->putJson('/api/stock-opname', $edit + ['min_quantity' => ''])->assertOk();
+        $this->assertNull(DB::table('stock_opname_products')->where('id', 1)->value('min_quantity'));
+        $this->assertSame(2, DB::table('stock_opname_histories')->where('product_id', 1)->count());
+    }
+
+    public function testSubdomainWithoutLatestMigrationIsNotUsed()
+    {
+        Schema::connection('mysql_third')->table('stock_opname_products', function (Blueprint $table) {
+            $table->dropColumn('min_quantity');
+        });
+
+        $this->as('admin')->getJson('/api/stock-opname/cabang')->assertOk()
+            ->assertJsonPath('unavailable', ['hellovet.stellavet.net'])
+            ->assertJsonCount(2, 'branches');
+    }
+
     public function testDuplicateNamesAreSkippedPerBranch()
     {
         $this->addProduct(['product_name' => 'F4']);
@@ -244,7 +282,7 @@ class StockOpnameTest extends TestCase
         $november = $this->sheets($url . '2026-11', 'dokter');
         $this->assertSame('Cabang : Bintaro', $november['Bintaro'][1][0]);
         $this->assertSame('Bulan : November 2026', $november['Bintaro'][2][0]);
-        $this->assertEquals([1, 'F4', 'box', 10, 20, -5, 25, 'exp', '30/11/2026 23:59', 'Resepsionis'], $november['Bintaro'][5]);
+        $this->assertEquals([1, 'F4', 'box', 10, 20, -5, 25, null, 'exp', '30/11/2026 23:59', 'Resepsionis'], $november['Bintaro'][5]);
         // Teks yang mirip rumus tetap teks, dan produk yang belum dihitung stoknya kosong
         $this->assertSame('=1+1', $november['Bintaro'][6][1]);
         $this->assertNull($november['Bintaro'][6][6]);

@@ -5,7 +5,8 @@
 | Sumber data Stock Opname dari subdomain lain
 |--------------------------------------------------------------------------
 |
-| Koneksi hanya aktif bila nama database-nya diisi di .env. Saat ini hanya
+| Koneksi hanya aktif bila nama database-nya diisi di .env dan migration
+| stock_opname sudah dijalankan di database tersebut. Saat ini hanya
 | bintangvet.stellavet.net yang mengisinya, sehingga hanya admin di sana yang
 | melihat cabang dari subdomain lain. Subdomain lainnya hanya melihat cabang
 | di database-nya sendiri.

@@ -81,6 +81,7 @@ class StockOpnameExport implements WithMultipleSheets
                 $row['added'],
                 $row['adjusted'],
                 $row['closing'],
+                $row['min_quantity'],
                 $row['note'],
                 $row['updated_at'],
                 $row['updated_by'],
@@ -90,7 +91,7 @@ class StockOpnameExport implements WithMultipleSheets
         return new StockOpnameSheet(
             $this->uniqueTitle($report['branch']->branch_name),
             ['Stock Opname', "Cabang : {$report['branch']->branch_name}", "Bulan : {$this->month}"],
-            ['No', 'Produk', 'Satuan', 'Stok Awal Bulan', 'Ditambah', 'Selisih Hitung Ulang', 'Stok Akhir', 'Keterangan', 'Terakhir Diubah', 'Diubah Oleh'],
+            ['No', 'Produk', 'Satuan', 'Stok Awal Bulan', 'Ditambah', 'Selisih Hitung Ulang', 'Stok Akhir', 'Batas Minimal', 'Keterangan', 'Terakhir Diubah', 'Diubah Oleh'],
             $rows
         );
     }

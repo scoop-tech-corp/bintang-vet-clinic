@@ -11,7 +11,8 @@ class StockOpnameProduct extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'quantity'  => 'float',
-        'isDeleted' => 'boolean',
+        'quantity'     => 'float',
+        'min_quantity' => 'float',
+        'isDeleted'    => 'boolean',
     ];
 }

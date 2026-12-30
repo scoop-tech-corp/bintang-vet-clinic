@@ -58,6 +58,7 @@ class StockOpnameController extends Controller
                     'product_name' => $p->product_name,
                     'unit'         => $p->unit,
                     'quantity'     => $p->quantity,
+                    'min_quantity' => $p->min_quantity,
                     'note'         => $p->note,
                     'updated_by'   => $p->updated_by ?: $p->created_by,
                     'updated_at'   => $p->updated_at->format('d/m/Y H:i'),
@@ -78,6 +79,7 @@ class StockOpnameController extends Controller
             'products.*.product_name' => 'required|string|max:150',
             'products.*.unit'         => 'nullable|string|max:30',
             'products.*.quantity'     => 'nullable',
+            'products.*.min_quantity' => 'nullable',
             'products.*.note'         => 'nullable|string|max:191',
         ]);
 
@@ -91,6 +93,7 @@ class StockOpnameController extends Controller
                 'product_name' => trim($p['product_name']),
                 'unit'         => $this->cleanText($p['unit'] ?? null),
                 'quantity'     => $this->parseQuantity($p['quantity'] ?? null, $p['product_name']),
+                'min_quantity' => $this->parseQuantity($p['min_quantity'] ?? null, "Batas minimal {$p['product_name']}"),
                 'note'         => $this->cleanText($p['note'] ?? null),
             ];
         }, array_values($request->products));
@@ -123,7 +126,7 @@ class StockOpnameController extends Controller
         return response()->json(['message' => $message, 'created' => $created, 'skipped' => $skipped]);
     }
 
-    // PUT /api/stock-opname — ubah nama dan satuan
+    // PUT /api/stock-opname — ubah nama, satuan, dan batas minimal
     public function update(Request $request)
     {
         $this->allowRoles($request, ['admin'], 'Hanya admin yang dapat mengubah data produk.');
@@ -147,11 +150,16 @@ class StockOpnameController extends Controller
             return $this->error("Produk \"{$name}\" sudah ada di cabang ini.");
         }
 
-        $product->update([
+        $data = [
             'product_name' => $name,
             'unit'         => $this->cleanText($request->unit),
             'updated_by'   => $this->actorName($request, $branch),
-        ]);
+        ];
+        // Hanya dikirim bila diubah. Kosong berarti batasnya dihapus
+        if ($request->exists('min_quantity')) {
+            $data['min_quantity'] = $this->parseQuantity($request->min_quantity, 'Batas minimal');
+        }
+        $product->update($data);
 
         return response()->json(['message' => 'Produk berhasil diubah.']);
     }
@@ -299,7 +307,8 @@ class StockOpnameController extends Controller
 
         foreach ($sources as $connection => $source) {
             try {
-                if ($connection !== $primary && !Schema::connection($connection)->hasTable('stock_opname_products')) {
+                // Kolom terbaru yang dicek, supaya subdomain yang belum di-migrate tidak ikut dipakai
+                if ($connection !== $primary && !Schema::connection($connection)->hasColumn('stock_opname_products', 'min_quantity')) {
                     $unavailable[] = $source;
                     continue;
                 }
