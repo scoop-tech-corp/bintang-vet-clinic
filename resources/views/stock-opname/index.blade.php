@@ -57,7 +57,7 @@
     </div>
 
     <div class="table-responsive">
-      <table class="table table-striped text-nowrap so-product-table">
+      <table class="table table-striped so-product-table">
         <thead>
           <tr>
             <th>No</th>
@@ -76,13 +76,13 @@
           <tr v-for="(p, i) in filteredProducts" :key="p.id">
             <td class="so-no">@{{ i + 1 }}</td>
             <td class="so-name">@{{ p.product_name }}</td>
-            <td data-label="Jumlah">
+            <td data-label="Jumlah" class="so-nowrap">
               <span v-if="p.quantity !== null" class="so-qty">@{{ formatNumber(p.quantity) }}</span>
               <span v-else class="so-qty-empty">Belum dihitung</span>
             </td>
             <td data-label="Satuan">@{{ p.unit || '-' }}</td>
-            <td data-label="Keterangan">@{{ p.note || '-' }}</td>
-            <td data-label="Terakhir diubah">@{{ p.updated_at }}<br><small class="text-muted">@{{ p.updated_by }}</small></td>
+            <td data-label="Keterangan" class="so-note">@{{ p.note || '-' }}</td>
+            <td data-label="Terakhir diubah" class="so-nowrap">@{{ p.updated_at }}<br><small class="text-muted">@{{ p.updated_by }}</small></td>
             <td class="so-actions">
               <button type="button" class="btn btn-sm btn-primary" @click="openQuantity(p)"><i class="fa fa-pencil"></i> Ubah Jumlah</button>
               <button type="button" class="btn btn-sm btn-default" @click="openHistory(p)"><i class="fa fa-history"></i> Riwayat</button>
@@ -139,7 +139,7 @@
         </div>
         <div class="modal-body">
           <div class="table-responsive">
-            <table class="table table-striped text-nowrap">
+            <table class="table table-striped text-nowrap so-history-table">
               <thead>
                 <tr>
                   <th>Tanggal</th>
@@ -155,12 +155,12 @@
                   <td colspan="6">@{{ historyText }}</td>
                 </tr>
                 <tr v-for="h in histories" :key="h.id">
-                  <td>@{{ h.date }}</td>
-                  <td>@{{ h.user_name }}</td>
-                  <td>@{{ h.type }}</td>
-                  <td :class="{ 'so-plus': h.change > 0, 'so-minus': h.change < 0 }">@{{ h.change > 0 ? '+' : '' }}@{{ formatNumber(h.change) }}</td>
-                  <td>@{{ h.before === null ? '-' : formatNumber(h.before) }} &rarr; @{{ formatNumber(h.after) }}</td>
-                  <td>@{{ h.note || '-' }}</td>
+                  <td data-label="Tanggal">@{{ h.date }}</td>
+                  <td data-label="Oleh">@{{ h.user_name }}</td>
+                  <td data-label="Jenis">@{{ h.type }}</td>
+                  <td data-label="Perubahan" :class="{ 'so-plus': h.change > 0, 'so-minus': h.change < 0 }">@{{ h.change > 0 ? '+' : '' }}@{{ formatNumber(h.change) }}</td>
+                  <td data-label="Stok">@{{ h.before === null ? '-' : formatNumber(h.before) }} &rarr; @{{ formatNumber(h.after) }}</td>
+                  <td data-label="Keterangan">@{{ h.note || '-' }}</td>
                 </tr>
               </tbody>
             </table>
@@ -204,16 +204,16 @@
               </div>
               <p v-if="paste.message" class="text-success">@{{ paste.message }}</p>
               <div class="table-responsive">
-                <table class="table">
+                <table class="table so-add-table">
                   <thead>
                     <tr><th>Nama Produk</th><th style="width:120px">Satuan</th><th style="width:110px">Jumlah Awal</th><th style="width:170px">Keterangan</th><th style="width:40px"></th></tr>
                   </thead>
                   <tbody>
                     <tr v-for="(row, i) in addForm.products" :key="i" class="so-product-row">
-                      <td><input type="text" class="form-control" v-model="row.product_name" maxlength="150" aria-label="Nama produk"></td>
-                      <td><input type="text" class="form-control" v-model="row.unit" maxlength="30" placeholder="box, botol" aria-label="Satuan"></td>
-                      <td><input type="text" class="form-control" v-model="row.quantity" placeholder="Opsional" aria-label="Jumlah awal"></td>
-                      <td><input type="text" class="form-control" v-model="row.note" maxlength="191" placeholder="Opsional" aria-label="Keterangan"></td>
+                      <td data-label="Nama Produk"><input type="text" class="form-control" v-model="row.product_name" maxlength="150" aria-label="Nama produk"></td>
+                      <td data-label="Satuan"><input type="text" class="form-control" v-model="row.unit" maxlength="30" placeholder="box, botol" aria-label="Satuan"></td>
+                      <td data-label="Jumlah Awal"><input type="text" class="form-control" v-model="row.quantity" placeholder="Opsional" aria-label="Jumlah awal"></td>
+                      <td data-label="Keterangan"><input type="text" class="form-control" v-model="row.note" maxlength="191" placeholder="Opsional" aria-label="Keterangan"></td>
                       <td><button type="button" class="btn btn-default" @click="addForm.products.splice(i, 1)" :disabled="addForm.products.length === 1" aria-label="Hapus baris"><i class="fa fa-times"></i></button></td>
                     </tr>
                   </tbody>

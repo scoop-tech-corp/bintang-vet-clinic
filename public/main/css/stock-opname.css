@@ -16,6 +16,7 @@
 .so-minus     { color: #dd4b39; font-weight: 700; }
 
 .so-branch-list {
+  clear: both;
   max-height: 170px;
   overflow-y: auto;
   border: 1px solid #d2d6de;
@@ -28,17 +29,59 @@
 .so-paste       { clear: both; margin-bottom: 10px; }
 .so-paste .btn  { margin-top: 8px; }
 
-@media (max-width: 767px) {
-  .so-toolbar .form-group, .so-toolbar .so-branch, .so-toolbar .so-search,
-  .so-toolbar .so-export, .so-toolbar .btn { width: 100%; margin-left: 0; }
+/* Teks panjang turun baris supaya tombol Aksi tidak keluar layar */
+.so-product-table .so-name, .so-product-table .so-note { overflow-wrap: anywhere; min-width: 110px; }
+.so-product-table .so-nowrap { white-space: nowrap; }
+.so-product-table .so-actions .btn { margin-bottom: 4px; }
 
-  /* Setiap produk menjadi kartu supaya tombol terlihat tanpa menggeser tabel */
+/* Layar sentuh: ukuran nyaman ditekan, dan huruf 16px supaya iPhone tidak zoom saat mengisi */
+@media (max-width: 1199px), (pointer: coarse) {
+  #stock-opname-app .form-control { font-size: 16px; min-height: 42px; }
+  #stock-opname-app .btn { min-height: 40px; min-width: 40px; }
+  #stock-opname-app .modal-header .close { padding: 8px 12px; margin: -8px -10px 0 0; font-size: 28px; }
+  #stock-opname-app .form-group > .pull-right { padding: 8px 0 8px 16px; margin-top: -8px; }
+  #stock-opname-app .so-branch-list label, #stock-opname-app .radio label { padding-top: 6px; padding-bottom: 6px; margin-bottom: 0; }
+  #stock-opname-app .radio input { margin-top: 9px; }
+}
+
+/* HP dan tablet: setiap produk menjadi kartu supaya tombol terlihat tanpa menggeser tabel */
+@media (max-width: 1199px) {
+  .so-product-table, .so-product-table tbody { display: block; }
   .so-product-table thead, .so-product-table .so-no { display: none; }
   .so-product-table tr { display: block; padding: 10px; border-bottom: 1px solid #ddd; }
-  .so-product-table td { display: block; border: 0 !important; padding: 2px 0 !important; white-space: normal; }
+  .so-product-table td { display: block; border: 0 !important; padding: 2px 0 !important; white-space: normal !important; overflow-wrap: anywhere; }
   .so-product-table .so-name { font-weight: 700; }
   .so-product-table td[data-label]:before { content: attr(data-label) ": "; color: #777; }
   .so-product-table td br { display: none; }
   .so-product-table td small { margin-left: 6px; }
   .so-product-table .so-actions { padding-top: 8px !important; }
+}
+
+/* Tablet: dua kartu per baris */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .so-product-table tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; }
+  .so-product-table tbody > tr { border: 1px solid #ddd; background-color: #fff !important; }
+  .so-product-table tbody > tr.text-center { grid-column: 1 / -1; }
+}
+
+/* Pop up tambah produk dan riwayat: baris tabel menjadi kartu */
+@media (max-width: 991px) {
+  .so-add-table, .so-add-table tbody, .so-history-table, .so-history-table tbody { display: block; }
+  .so-add-table thead, .so-history-table thead { display: none; }
+
+  .so-add-table tr { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 6px 8px; padding: 10px; border-bottom: 1px solid #ddd; }
+  .so-add-table td { display: block; border: 0 !important; padding: 0 !important; min-width: 0; }
+  .so-add-table td[data-label]:before { content: attr(data-label); display: block; color: #777; font-size: 12px; }
+  .so-add-table td:nth-child(1) { grid-column: 1 / 3; }
+  .so-add-table td:nth-child(5) { grid-column: 3; grid-row: 1; align-self: end; }
+  .so-add-table td:nth-child(4) { grid-column: 1 / 3; }
+
+  .so-history-table tr { display: block; padding: 10px; border-bottom: 1px solid #ddd; }
+  .so-history-table td { display: block; border: 0 !important; padding: 2px 0 !important; white-space: normal !important; overflow-wrap: anywhere; }
+  .so-history-table td[data-label]:before { content: attr(data-label) ": "; color: #777; font-weight: 400; }
+}
+
+@media (max-width: 767px) {
+  .so-toolbar .form-group, .so-toolbar .so-branch, .so-toolbar .so-search,
+  .so-toolbar .so-export, .so-toolbar .btn { width: 100%; margin-left: 0; }
 }
