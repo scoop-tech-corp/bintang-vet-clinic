@@ -209,7 +209,7 @@
               <label>Produk</label>
               <a href="#" class="pull-right" @click.prevent="togglePaste">@{{ paste.open ? 'Tutup' : 'Tempel dari Excel' }}</a>
               <div v-if="paste.open" class="so-paste">
-                <p class="text-muted">Salin baris di Excel dengan urutan kolom: Nama Produk, Satuan, Jumlah, Batas Minimal, Keterangan. Cukup nama produk saja juga bisa.</p>
+                <p class="text-muted">Salin baris di Excel dengan urutan kolom: Nama Produk, Satuan, Batas Minimal, Keterangan. Cukup nama produk saja juga bisa.</p>
                 <textarea id="so-paste" class="form-control" rows="6" v-model="paste.text" placeholder="Tempel di sini" aria-label="Tempel daftar produk dari Excel"></textarea>
                 <button type="button" class="btn btn-sm btn-info" @click="applyPaste" :disabled="!paste.text.trim()">Masukkan ke daftar</button>
               </div>
@@ -217,13 +217,12 @@
               <div class="table-responsive">
                 <table class="table so-add-table">
                   <thead>
-                    <tr><th>Nama Produk</th><th style="width:120px">Satuan</th><th style="width:110px">Jumlah Awal</th><th style="width:120px">Batas Minimal</th><th style="width:160px">Keterangan</th><th style="width:40px"></th></tr>
+                    <tr><th>Nama Produk</th><th style="width:120px">Satuan</th><th style="width:120px">Batas Minimal</th><th style="width:160px">Keterangan</th><th style="width:40px"></th></tr>
                   </thead>
                   <tbody>
                     <tr v-for="(row, i) in addForm.products" :key="i" class="so-product-row">
                       <td data-label="Nama Produk" class="so-wide"><input type="text" class="form-control" v-model="row.product_name" maxlength="150" aria-label="Nama produk"></td>
                       <td data-label="Satuan"><input type="text" class="form-control" v-model="row.unit" maxlength="30" placeholder="box, botol" aria-label="Satuan"></td>
-                      <td data-label="Jumlah Awal"><input type="text" class="form-control" v-model="row.quantity" placeholder="Opsional" aria-label="Jumlah awal"></td>
                       <td data-label="Batas Minimal"><input type="text" class="form-control" v-model="row.min_quantity" placeholder="Opsional" aria-label="Batas minimal"></td>
                       <td data-label="Keterangan" class="so-wide"><input type="text" class="form-control" v-model="row.note" maxlength="191" placeholder="Opsional" aria-label="Keterangan"></td>
                       <td class="so-remove"><button type="button" class="btn btn-default" @click="addForm.products.splice(i, 1)" :disabled="addForm.products.length === 1" aria-label="Hapus baris"><i class="fa fa-times"></i></button></td>

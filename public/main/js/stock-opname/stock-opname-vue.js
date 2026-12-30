@@ -4,7 +4,6 @@ const STOCK_OPNAME_MAX_PRODUCTS = 200; // sama dengan batas di StockOpnameContro
 const STOCK_OPNAME_HEADERS = {
   product_name: /^(nama|nama (produk|barang|obat)|produk|barang)$/i,
   unit: /^(satuan|unit)$/i,
-  quantity: /^(jumlah|jumlah awal|stok|qty)$/i,
   min_quantity: /^(batas|limit|batas minimal|batas minimum|minimal|minimum|min|(stok|jumlah) (minimal|minimum)|batas minimal stok|limit barang)$/i,
   note: /^(keterangan|ket|catatan)\.?$/i,
 };
@@ -36,7 +35,7 @@ function parseExcelText(text) {
 
 function productsFromExcel(text) {
   const rows = parseExcelText(text);
-  let columns = { product_name: 0, unit: 1, quantity: 2, min_quantity: 3, note: 4 };
+  let columns = { product_name: 0, unit: 1, min_quantity: 2, note: 3 };
 
   if (rows.length) {
     const found = {};
@@ -55,7 +54,6 @@ function productsFromExcel(text) {
     return {
       product_name: value('product_name'),
       unit: value('unit'),
-      quantity: value('quantity'),
       min_quantity: value('min_quantity'),
       note: value('note'),
     };
@@ -212,7 +210,7 @@ new Vue({
     },
 
     newRow() {
-      return { product_name: '', unit: '', quantity: '', min_quantity: '', note: '' };
+      return { product_name: '', unit: '', min_quantity: '', note: '' };
     },
     openAdd() {
       this.addForm = { branch_keys: this.branchKey ? [this.branchKey] : [], products: [this.newRow()] };
@@ -232,7 +230,7 @@ new Vue({
       const pasted = productsFromExcel(this.paste.text);
       if (!pasted.length) { this.formError = 'Tidak ada nama produk yang terbaca dari teks yang ditempel.'; return; }
 
-      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.min_quantity || p.note);
+      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.min_quantity || p.note);
       const names = new Set(products.map(p => p.product_name.trim().toLowerCase()));
       let added = 0;
       pasted.forEach(p => {
@@ -257,7 +255,7 @@ new Vue({
     },
     saveProducts() {
       if (this.paste.text.trim()) { this.formError = 'Klik "Masukkan ke daftar" dulu supaya data yang ditempel ikut tersimpan.'; return; }
-      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.min_quantity || p.note);
+      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.min_quantity || p.note);
       if (!this.addForm.branch_keys.length) { this.formError = 'Pilih minimal satu cabang.'; return; }
       if (!products.length) { this.formError = 'Isi minimal satu nama produk.'; return; }
       this.submit(this.http.post('', { branch_keys: this.addForm.branch_keys, products }), '#modal-so-add');
