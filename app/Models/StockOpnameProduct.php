@@ -15,4 +15,14 @@ class StockOpnameProduct extends Model
         'min_quantity' => 'float',
         'isDeleted'    => 'boolean',
     ];
+
+    // Jumlah yang harus dibeli agar stok kembali ke batas minimal. null = belum dihitung atau tidak ada batas
+    public static function restock(?float $quantity, ?float $minimum): ?float
+    {
+        if ($quantity === null || $minimum === null) {
+            return null;
+        }
+
+        return max(0.0, round($minimum - $quantity, 3));
+    }
 }

@@ -21,7 +21,8 @@
 #stock-opname-app select.form-control[disabled] { background-color: #eee; }
 
 .so-qty       { font-weight: 700; font-size: 16px; }
-.so-qty-low   { color: #dd4b39; }
+.so-restock   { color: #dd4b39; font-weight: 700; font-size: 16px; }
+.so-restock-filter { margin-top: 0; }
 .so-qty-empty { color: #999; font-style: italic; }
 .so-plus      { color: #00a65a; font-weight: 700; }
 .so-minus     { color: #dd4b39; font-weight: 700; }
@@ -44,6 +45,7 @@
 .so-product-table .so-name, .so-product-table .so-note { overflow-wrap: anywhere; min-width: 110px; }
 .so-product-table .so-nowrap { white-space: nowrap; }
 .so-product-table .so-actions .btn { margin-bottom: 4px; }
+@media (min-width: 1200px) { .so-product-table .so-actions { min-width: 200px; } }
 
 /* Layar sentuh: ukuran nyaman ditekan, dan huruf 16px supaya iPhone tidak zoom saat mengisi */
 @media (max-width: 1199px), (pointer: coarse) {
@@ -53,8 +55,7 @@
   #stock-opname-app .so-toolbar .btn { height: 42px; }
   #stock-opname-app .modal-header .close { padding: 8px 12px; margin: -8px -10px 0 0; font-size: 28px; }
   #stock-opname-app .form-group > .pull-right { padding: 8px 0 8px 16px; margin-top: -8px; }
-  #stock-opname-app .so-branch-list label, #stock-opname-app .radio label { padding-top: 6px; padding-bottom: 6px; margin-bottom: 0; }
-  #stock-opname-app .radio input { margin-top: 9px; }
+  #stock-opname-app .so-branch-list label, #stock-opname-app .radio label, #stock-opname-app .so-restock-filter label { padding-top: 6px; padding-bottom: 6px; margin-bottom: 0; }
 }
 
 /* HP dan tablet: setiap produk menjadi kartu supaya tombol terlihat tanpa menggeser tabel */

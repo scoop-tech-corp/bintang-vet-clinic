@@ -56,6 +56,10 @@
       @{{ alert.message }}
     </div>
 
+    <div class="checkbox so-restock-filter" v-if="products.length">
+      <label><input type="checkbox" v-model="restockOnly"> Hanya yang perlu restock (@{{ restockCount }})</label>
+    </div>
+
     <div class="table-responsive">
       <table class="table table-striped so-product-table">
         <thead>
@@ -64,6 +68,7 @@
             <th>Produk</th>
             <th>Jumlah</th>
             <th>Batas Minimal</th>
+            <th>Perlu Restock</th>
             <th>Satuan</th>
             <th>Keterangan</th>
             <th>Terakhir Diubah</th>
@@ -72,17 +77,20 @@
         </thead>
         <tbody>
           <tr v-if="!filteredProducts.length" class="text-center">
-            <td colspan="8">@{{ emptyText }}</td>
+            <td colspan="9">@{{ emptyText }}</td>
           </tr>
           <tr v-for="(p, i) in filteredProducts" :key="p.id">
             <td class="so-no">@{{ i + 1 }}</td>
             <td class="so-name">@{{ p.product_name }}</td>
             <td data-label="Jumlah" class="so-nowrap">
-              <span v-if="p.quantity !== null" class="so-qty" :class="{ 'so-qty-low': isLow(p) }">@{{ formatNumber(p.quantity) }}</span>
+              <span v-if="p.quantity !== null" class="so-qty">@{{ formatNumber(p.quantity) }}</span>
               <span v-else class="so-qty-empty">Belum dihitung</span>
-              <span v-if="isLow(p)" class="label label-danger">Stok menipis</span>
             </td>
             <td data-label="Batas minimal">@{{ p.min_quantity === null ? '-' : formatNumber(p.min_quantity) }}</td>
+            <td data-label="Perlu restock">
+              <span v-if="p.restock > 0" class="so-restock">@{{ formatNumber(p.restock) }}</span>
+              <template v-else>@{{ p.restock === null ? '-' : 'Cukup' }}</template>
+            </td>
             <td data-label="Satuan">@{{ p.unit || '-' }}</td>
             <td data-label="Keterangan" class="so-note">@{{ p.note || '-' }}</td>
             <td data-label="Terakhir diubah" class="so-nowrap">@{{ p.updated_at }}<br><small class="text-muted">@{{ p.updated_by }}</small></td>
@@ -255,7 +263,7 @@
             <div class="form-group">
               <label for="so-edit-min">Batas Minimal Stok</label>
               <input id="so-edit-min" type="text" class="form-control" v-model="editForm.min_quantity" placeholder="Contoh: 5" autocomplete="off">
-              <p class="help-block">Produk ditandai "Stok menipis" kalau jumlahnya sama dengan atau di bawah angka ini. Kosongkan kalau tidak perlu.</p>
+              <p class="help-block">Kalau jumlah stok di bawah angka ini, selisihnya tampil di kolom Perlu Restock. Kosongkan kalau tidak perlu.</p>
             </div>
             <p v-if="formError" class="text-danger">@{{ formError }}</p>
           </div>

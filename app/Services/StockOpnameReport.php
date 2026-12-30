@@ -53,6 +53,7 @@ class StockOpnameReport
                 'adjusted'     => round($changes->where('type', StockOpnameHistory::TYPE_HITUNG)->sum('quantity_change'), 3),
                 'closing'      => optional($last)->quantity_after,
                 'min_quantity' => $product->min_quantity,
+                'restock'      => StockOpnameProduct::restock(optional($last)->quantity_after, $product->min_quantity),
                 'note'         => optional($last)->note,
                 'updated_at'   => $last ? $last->created_at->format('d/m/Y H:i') : null,
                 'updated_by'   => optional($last)->user_name,

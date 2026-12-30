@@ -55,17 +55,18 @@ class StockOpnameExport implements WithMultipleSheets
                 $report['branch']->source,
                 $report['rows']->count(),
                 $report['rows']->whereNull('closing')->count(),
+                $report['rows']->where('restock', '>', 0)->count(),
                 $report['histories']->count(),
             ];
         }
         foreach ($this->unavailable as $source) {
-            $rows[] = [count($rows) + 1, 'DATA TIDAK DAPAT DIAMBIL', $source, null, null, null];
+            $rows[] = [count($rows) + 1, 'DATA TIDAK DAPAT DIAMBIL', $source, null, null, null, null];
         }
 
         return new StockOpnameSheet(
             $this->uniqueTitle('Ringkasan'),
             ['Stock Opname Semua Cabang', "Bulan : {$this->month}"],
-            ['No', 'Cabang', 'Subdomain', 'Jumlah Produk', 'Belum Dihitung', 'Jumlah Perubahan'],
+            ['No', 'Cabang', 'Subdomain', 'Jumlah Produk', 'Belum Dihitung', 'Produk Perlu Restock', 'Jumlah Perubahan'],
             $rows
         );
     }
@@ -82,6 +83,7 @@ class StockOpnameExport implements WithMultipleSheets
                 $row['adjusted'],
                 $row['closing'],
                 $row['min_quantity'],
+                $row['restock'],
                 $row['note'],
                 $row['updated_at'],
                 $row['updated_by'],
@@ -91,7 +93,7 @@ class StockOpnameExport implements WithMultipleSheets
         return new StockOpnameSheet(
             $this->uniqueTitle($report['branch']->branch_name),
             ['Stock Opname', "Cabang : {$report['branch']->branch_name}", "Bulan : {$this->month}"],
-            ['No', 'Produk', 'Satuan', 'Stok Awal Bulan', 'Ditambah', 'Selisih Hitung Ulang', 'Stok Akhir', 'Batas Minimal', 'Keterangan', 'Terakhir Diubah', 'Diubah Oleh'],
+            ['No', 'Produk', 'Satuan', 'Stok Awal Bulan', 'Ditambah', 'Selisih Hitung Ulang', 'Stok Akhir', 'Batas Minimal', 'Perlu Restock', 'Keterangan', 'Terakhir Diubah', 'Diubah Oleh'],
             $rows
         );
     }

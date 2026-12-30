@@ -59,6 +59,7 @@ class StockOpnameController extends Controller
                     'unit'         => $p->unit,
                     'quantity'     => $p->quantity,
                     'min_quantity' => $p->min_quantity,
+                    'restock'      => StockOpnameProduct::restock($p->quantity, $p->min_quantity),
                     'note'         => $p->note,
                     'updated_by'   => $p->updated_by ?: $p->created_by,
                     'updated_at'   => $p->updated_at->format('d/m/Y H:i'),

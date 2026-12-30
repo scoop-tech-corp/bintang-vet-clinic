@@ -239,6 +239,37 @@ class StockOpnameTest extends TestCase
         $this->assertSame(2, DB::table('stock_opname_histories')->where('product_id', 1)->count());
     }
 
+    public function testRestockIsTheGapBetweenMinimumAndCountedStock()
+    {
+        $this->as('admin')->postJson('/api/stock-opname', ['branch_keys' => ['mysql:1'], 'products' => [
+            ['product_name' => 'Kurang', 'min_quantity' => '10'],
+            ['product_name' => 'Pas', 'min_quantity' => '5'],
+            ['product_name' => 'Lebih', 'min_quantity' => '5'],
+            ['product_name' => 'Belum dihitung', 'min_quantity' => '5'],
+            ['product_name' => 'Tanpa batas'],
+        ]])->assertOk();
+
+        $this->setQuantity('dokter', 'hitung', '3,5', 'mysql:1', 1)->assertOk();
+        $this->setQuantity('resepsionis', 'hitung', '5', 'mysql:1', 2)->assertOk();
+        $this->setQuantity('dokter', 'hitung', '8', 'mysql:1', 3)->assertOk();
+        $this->setQuantity('dokter', 'hitung', '0', 'mysql:1', 5)->assertOk();
+
+        $rows = $this->as('dokter')->getJson('/api/stock-opname?branch_key=mysql:1')->assertOk()->json();
+        $this->assertEquals([6.5, 0, 0, null, null], array_column($rows, 'restock'));
+    }
+
+    public function testRestockInExcel()
+    {
+        $this->addProduct(['product_name' => 'F4', 'quantity' => '3', 'min_quantity' => '10']);
+        $this->addProduct(['product_name' => 'Rabies', 'min_quantity' => '10']);
+
+        $sheets = $this->sheets('/api/stock-opname/generate-excel?branch_key=all&month=' . date('Y-m'));
+        $this->assertSame('Perlu Restock', $sheets['Bintaro'][4][8]);
+        $this->assertEquals([7, null], [$sheets['Bintaro'][5][8], $sheets['Bintaro'][6][8]]);
+        $this->assertSame('Produk Perlu Restock', $sheets['Ringkasan'][3][5]);
+        $this->assertEquals(1, $sheets['Ringkasan'][4][5]);
+    }
+
     public function testSubdomainWithoutLatestMigrationIsNotUsed()
     {
         Schema::connection('mysql_third')->table('stock_opname_products', function (Blueprint $table) {
@@ -282,7 +313,7 @@ class StockOpnameTest extends TestCase
         $november = $this->sheets($url . '2026-11', 'dokter');
         $this->assertSame('Cabang : Bintaro', $november['Bintaro'][1][0]);
         $this->assertSame('Bulan : November 2026', $november['Bintaro'][2][0]);
-        $this->assertEquals([1, 'F4', 'box', 10, 20, -5, 25, null, 'exp', '30/11/2026 23:59', 'Resepsionis'], $november['Bintaro'][5]);
+        $this->assertEquals([1, 'F4', 'box', 10, 20, -5, 25, null, null, 'exp', '30/11/2026 23:59', 'Resepsionis'], $november['Bintaro'][5]);
         // Teks yang mirip rumus tetap teks, dan produk yang belum dihitung stoknya kosong
         $this->assertSame('=1+1', $november['Bintaro'][6][1]);
         $this->assertNull($november['Bintaro'][6][6]);

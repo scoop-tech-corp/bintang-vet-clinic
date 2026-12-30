@@ -72,6 +72,7 @@ new Vue({
     branchKey: '',
     products: [],
     keyword: '',
+    restockOnly: false,
     loading: true,
     saving: false,
     downloading: false,
@@ -107,11 +108,15 @@ new Vue({
     },
     filteredProducts() {
       const keyword = this.keyword.trim().toLowerCase();
-      return this.products.filter(p => p.product_name.toLowerCase().includes(keyword));
+      return this.products.filter(p => p.product_name.toLowerCase().includes(keyword) && (!this.restockOnly || p.restock > 0));
+    },
+    restockCount() {
+      return this.products.filter(p => p.restock > 0).length;
     },
     emptyText() {
       if (this.loading) return 'Memuat data...';
       if (!this.branches.length) return 'Akun Anda belum terhubung ke cabang aktif.';
+      if (this.restockOnly && !this.restockCount) return 'Tidak ada produk yang perlu direstock.';
       if (this.products.length) return 'Produk tidak ditemukan.';
       return this.isAdmin ? 'Belum ada produk. Klik "Tambah Produk" untuk mulai.' : 'Belum ada produk. Hubungi admin untuk menambahkan produk.';
     },
@@ -327,10 +332,6 @@ new Vue({
     },
     minInput(product) {
       return product.min_quantity === null ? '' : String(product.min_quantity).replace('.', ',');
-    },
-    // Sama seperti Daftar Barang: stok yang tepat di batas sudah dianggap menipis
-    isLow(product) {
-      return product.quantity !== null && product.min_quantity !== null && product.quantity <= product.min_quantity;
     },
     formatNumber(value) {
       return Number(value).toLocaleString('id-ID', { maximumFractionDigits: 3 });
