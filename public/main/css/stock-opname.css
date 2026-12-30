@@ -10,6 +10,16 @@
 .so-toolbar .so-search  { width: 220px; }
 .so-toolbar .so-export  { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 
+/* Dropdown digambar sendiri karena bawaan iPad/iPhone mengabaikan tinggi yang diatur */
+#stock-opname-app select.form-control {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+}
+#stock-opname-app select.form-control[disabled] { background-color: #eee; }
+
 .so-qty       { font-weight: 700; font-size: 16px; }
 .so-qty-empty { color: #999; font-style: italic; }
 .so-plus      { color: #00a65a; font-weight: 700; }
@@ -36,8 +46,10 @@
 
 /* Layar sentuh: ukuran nyaman ditekan, dan huruf 16px supaya iPhone tidak zoom saat mengisi */
 @media (max-width: 1199px), (pointer: coarse) {
-  #stock-opname-app .form-control { font-size: 16px; min-height: 42px; }
+  #stock-opname-app .form-control { font-size: 16px; }
+  #stock-opname-app input.form-control, #stock-opname-app select.form-control { height: 42px; }
   #stock-opname-app .btn { min-height: 40px; min-width: 40px; }
+  #stock-opname-app .so-toolbar .btn { height: 42px; }
   #stock-opname-app .modal-header .close { padding: 8px 12px; margin: -8px -10px 0 0; font-size: 28px; }
   #stock-opname-app .form-group > .pull-right { padding: 8px 0 8px 16px; margin-top: -8px; }
   #stock-opname-app .so-branch-list label, #stock-opname-app .radio label { padding-top: 6px; padding-bottom: 6px; margin-bottom: 0; }
@@ -47,6 +59,7 @@
 /* HP dan tablet: setiap produk menjadi kartu supaya tombol terlihat tanpa menggeser tabel */
 @media (max-width: 1199px) {
   .so-product-table, .so-product-table tbody { display: block; }
+  .so-product-table { border-top: 0; }
   .so-product-table thead, .so-product-table .so-no { display: none; }
   .so-product-table tr { display: block; padding: 10px; border-bottom: 1px solid #ddd; }
   .so-product-table td { display: block; border: 0 !important; padding: 2px 0 !important; white-space: normal !important; overflow-wrap: anywhere; }
@@ -57,11 +70,27 @@
   .so-product-table .so-actions { padding-top: 8px !important; }
 }
 
-/* Tablet: dua kartu per baris */
+/* Tablet dan laptop: isian dan tombol sejajar dalam kolom */
+@media (min-width: 768px) and (max-width: 1499px) {
+  .so-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  .so-toolbar .so-export { display: contents; }
+  .so-toolbar .so-branch, .so-toolbar .so-search { width: auto; }
+  .so-toolbar .form-group { min-width: 0; }
+  .so-toolbar-admin > .btn, .so-toolbar-admin .so-export .btn { grid-column: 1 / -1; }
+}
+@media (min-width: 992px) and (max-width: 1499px) {
+  .so-toolbar-admin { grid-template-columns: 1fr 1fr 170px; }
+  .so-toolbar-admin > .btn, .so-toolbar-admin .so-export .btn { grid-column: auto; }
+}
+
+/* Tablet: satu kartu per baris saat tegak, dua saat mendatar */
 @media (min-width: 768px) and (max-width: 1199px) {
-  .so-product-table tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; }
+  .so-product-table tbody { display: grid; gap: 10px; padding-top: 10px; }
   .so-product-table tbody > tr { border: 1px solid #ddd; background-color: #fff !important; }
   .so-product-table tbody > tr.text-center { grid-column: 1 / -1; }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  .so-product-table tbody { grid-template-columns: 1fr 1fr; }
 }
 
 /* Pop up tambah produk dan riwayat: baris tabel menjadi kartu */

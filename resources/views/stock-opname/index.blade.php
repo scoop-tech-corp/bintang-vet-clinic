@@ -9,7 +9,7 @@
   <div class="box-header">
     <h3 class="box-title">Stock Opname</h3>
 
-    <div class="so-toolbar">
+    <div class="so-toolbar" :class="{ 'so-toolbar-admin': isAdmin }">
       <div class="form-group so-branch">
         <label for="so-branch">Cabang</label>
         <select id="so-branch" class="form-control" v-model="branchKey" :disabled="!isAdmin" @change="loadProducts">
