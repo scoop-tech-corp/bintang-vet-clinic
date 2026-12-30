@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('css-content')
-<link rel="stylesheet" type="text/css" href="{{ asset('main/css/stock-opname.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('main/css/stock-opname.css') }}?v={{ filemtime(public_path('main/css/stock-opname.css')) }}">
 @endsection
 
 @section('content')
@@ -196,7 +196,13 @@
 
             <div class="form-group">
               <label>Produk</label>
-              <a href="#" class="pull-right" @click.prevent="fillTemplate">Isi dari daftar rekap WhatsApp</a>
+              <a href="#" class="pull-right" @click.prevent="togglePaste">@{{ paste.open ? 'Tutup' : 'Tempel dari Excel' }}</a>
+              <div v-if="paste.open" class="so-paste">
+                <p class="text-muted">Salin baris di Excel dengan urutan kolom: Nama Produk, Satuan, Jumlah, Keterangan. Cukup nama produk saja juga bisa.</p>
+                <textarea id="so-paste" class="form-control" rows="6" v-model="paste.text" placeholder="Tempel di sini" aria-label="Tempel daftar produk dari Excel"></textarea>
+                <button type="button" class="btn btn-sm btn-info" @click="applyPaste" :disabled="!paste.text.trim()">Masukkan ke daftar</button>
+              </div>
+              <p v-if="paste.message" class="text-success">@{{ paste.message }}</p>
               <div class="table-responsive">
                 <table class="table">
                   <thead>
@@ -256,5 +262,5 @@
 @endsection
 
 @section('vue-content')
-<script src="{{ asset('main/js/stock-opname/stock-opname-vue.js') }}"></script>
+<script src="{{ asset('main/js/stock-opname/stock-opname-vue.js') }}?v={{ filemtime(public_path('main/js/stock-opname/stock-opname-vue.js')) }}"></script>
 @endsection

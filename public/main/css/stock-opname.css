@@ -25,6 +25,9 @@
 
 .so-product-row td { padding: 4px !important; }
 
+.so-paste       { clear: both; margin-bottom: 10px; }
+.so-paste .btn  { margin-top: 8px; }
+
 @media (max-width: 767px) {
   .so-toolbar .form-group, .so-toolbar .so-branch, .so-toolbar .so-search,
   .so-toolbar .so-export, .so-toolbar .btn { width: 100%; margin-left: 0; }

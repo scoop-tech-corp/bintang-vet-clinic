@@ -1,13 +1,59 @@
-// Daftar produk dari template rekap WhatsApp: [nama, satuan]
-const STOCK_OPNAME_TEMPLATE = [
-  ['F3/Tricat'], ['F4'], ['Tetracat (biru)'], ['Felv (hijau)'], ['Diluent MSD'], ['5L'], ['DHPPi'],
-  ['Rabies', 'botol'], ['Bordetella'],
-  ['Tetes kutu fipronil'], ['Tetes kutu fluralaner'], ['Tetes kutu imidacloprid'], ['Tetes kutu selamectin', 'box'],
-  ['Teskit FIP'], ['Teskit FIV'], ['Teskit FPV'], ['Teskit CPV'], ['Teskit FHV/FCV'],
-  ['Ketamin'], ['Xyla'],
-  ['Obat cacing'], ['Vetauro'], ['Samylin/sylbine/samevet/livermarin', 'box'], ['Azodyl/rinonadyl'],
-  ['Molnupiravir'], ['Yohimbine'], ['Kateter'], ['Benang PGA', 'box'],
-];
+const STOCK_OPNAME_MAX_PRODUCTS = 200; // sama dengan batas di StockOpnameController@create
+
+// Judul kolom yang dikenali bila baris pertama yang ditempel adalah judul tabel
+const STOCK_OPNAME_HEADERS = {
+  product_name: /^(nama|nama (produk|barang|obat)|produk|barang)$/i,
+  unit: /^(satuan|unit)$/i,
+  quantity: /^(jumlah|jumlah awal|stok|qty)$/i,
+  note: /^(keterangan|ket|catatan)\.?$/i,
+};
+
+// Teks salinan Excel: kolom dipisah tab, sel berisi tab/baris baru/kutip dibungkus tanda kutip
+function parseExcelText(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const endCell = () => { row.push(cell.replace(/\s+/g, ' ').trim()); cell = ''; };
+  const endRow = () => { endCell(); if (row.some(c => c)) rows.push(row); row = []; };
+
+  text = text.replace(/\r\n?/g, '\n');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"' && cell === '' && /"(?=[\t\n]|$)/.test(text.slice(i + 1))) quoted = true;
+    else if (c === '\t') endCell();
+    else if (c === '\n') endRow();
+    else cell += c;
+  }
+  endRow();
+  return rows;
+}
+
+function productsFromExcel(text) {
+  const rows = parseExcelText(text);
+  let columns = { product_name: 0, unit: 1, quantity: 2, note: 3 };
+
+  if (rows.length) {
+    const found = {};
+    Object.keys(STOCK_OPNAME_HEADERS).forEach(field => {
+      const index = rows[0].findIndex(c => STOCK_OPNAME_HEADERS[field].test(c));
+      if (index !== -1) found[field] = index;
+    });
+    if (found.product_name !== undefined) {
+      columns = found;
+      rows.shift();
+    }
+  }
+
+  return rows.map(cells => {
+    const value = field => (columns[field] === undefined ? '' : cells[columns[field]] || '');
+    return { product_name: value('product_name'), unit: value('unit'), quantity: value('quantity'), note: value('note') };
+  }).filter(p => p.product_name);
+}
 
 new Vue({
   el: '#stock-opname-app',
@@ -28,6 +74,7 @@ new Vue({
     selected: { product_name: '', quantity: null, unit: '' },
     quantityForm: { type: 'hitung', quantity: '', note: '' },
     addForm: { branch_keys: [], products: [] },
+    paste: { open: false, text: '', message: '' },
     editForm: { product_name: '', unit: '' },
     formError: '',
     histories: [],
@@ -157,21 +204,47 @@ new Vue({
     },
     openAdd() {
       this.addForm = { branch_keys: this.branchKey ? [this.branchKey] : [], products: [this.newRow()] };
+      this.paste = { open: false, text: '', message: '' };
       this.openModal('#modal-so-add');
     },
     toggleAllBranches() {
       const all = this.addForm.branch_keys.length === this.branches.length;
       this.addForm.branch_keys = all ? [] : this.branches.map(b => b.key);
     },
-    fillTemplate() {
-      const filled = this.addForm.products.filter(p => p.product_name.trim());
-      const names = filled.map(p => p.product_name.trim().toLowerCase());
-      const rows = STOCK_OPNAME_TEMPLATE
-        .filter(([name]) => !names.includes(name.toLowerCase()))
-        .map(([name, unit]) => ({ ...this.newRow(), product_name: name, unit: unit || '' }));
-      this.addForm.products = filled.concat(rows);
+    togglePaste() {
+      this.paste = { open: !this.paste.open, text: '', message: '' };
+      if (this.paste.open) this.$nextTick(() => document.getElementById('so-paste').focus());
+    },
+    applyPaste() {
+      this.formError = '';
+      const pasted = productsFromExcel(this.paste.text);
+      if (!pasted.length) { this.formError = 'Tidak ada nama produk yang terbaca dari teks yang ditempel.'; return; }
+
+      const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.note);
+      const names = new Set(products.map(p => p.product_name.trim().toLowerCase()));
+      let added = 0;
+      pasted.forEach(p => {
+        const name = p.product_name.toLowerCase();
+        if (names.has(name)) return;
+        names.add(name);
+        products.push(p);
+        added++;
+      });
+      if (products.length > STOCK_OPNAME_MAX_PRODUCTS) {
+        this.formError = `Maksimal ${STOCK_OPNAME_MAX_PRODUCTS} produk sekali simpan. Daftar ini berisi ${products.length} produk, tempel sebagian dulu.`;
+        return;
+      }
+
+      const skipped = pasted.length - added;
+      this.addForm.products = products;
+      this.paste = {
+        open: false,
+        text: '',
+        message: `${added} produk dimasukkan ke daftar.${skipped ? ` ${skipped} dilewati karena namanya dobel.` : ''} Periksa dulu, lalu klik Simpan.`,
+      };
     },
     saveProducts() {
+      if (this.paste.text.trim()) { this.formError = 'Klik "Masukkan ke daftar" dulu supaya data yang ditempel ikut tersimpan.'; return; }
       const products = this.addForm.products.filter(p => p.product_name.trim() || p.unit || p.quantity || p.note);
       if (!this.addForm.branch_keys.length) { this.formError = 'Pilih minimal satu cabang.'; return; }
       if (!products.length) { this.formError = 'Isi minimal satu nama produk.'; return; }
