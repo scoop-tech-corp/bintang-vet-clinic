@@ -22,6 +22,16 @@
 							<div id="cabangErr1" class="validate-error"></div>
 						</div>
 						<div class="form-group">
+							<label for="kategoriKpi">Kategori KPI</label>
+							<select id="kategoriKpi" class="form-control">
+								<option value="">Belum diisi</option>
+								@foreach (\App\Models\MedicineGroup::KPI_CATEGORIES as $key => $label)
+								<option value="{{ $key }}">{{ $label }}</option>
+								@endforeach
+							</select>
+							<p class="help-block">Berlaku untuk nama kelompok yang sama di semua cabang.</p>
+						</div>
+						<div class="form-group">
 							<div id="beErr" class="validate-error"></div>
 						</div>
 					</div>

@@ -110,6 +110,13 @@ Route::group(['middleware' => ['api']], function () {
         Route::get('stock-opname/riwayat', 'StockOpnameController@history');
         Route::get('stock-opname/generate-excel', 'StockOpnameController@generateExcel');
 
+        //kpi dokter
+        Route::get('kpi', 'KpiController@index');
+        Route::get('kpi/detail', 'KpiController@detail');
+        Route::get('kpi/kategori', 'KpiController@categories');
+        Route::put('kpi/kategori', 'KpiController@updateCategories');
+        Route::get('kpi/generate-excel', 'KpiController@generateExcel');
+
         //kategori jasa
         Route::get('kategori-jasa', 'KategoriJasaController@index');
         Route::post('kategori-jasa', 'KategoriJasaController@create');

@@ -64,6 +64,7 @@ $(document).ready(function() {
 
   $('#namaKelompok').keyup(function () { validationForm(); });
   $('#selectedCabang').change(function () { validationForm(); });
+  $('#kategoriKpi').change(function () { validationForm(); });
 
   $('.openFormAdd').click(function() {
     modalState = 'add';
@@ -155,6 +156,7 @@ $(document).ready(function() {
       const fd = new FormData();
       fd.append('nama_grup', $('#namaKelompok').val());
       fd.append('cabang', JSON.stringify($('#selectedCabang').val().map(x => +x)));
+      fd.append('kategori_kpi', $('#kategoriKpi').val());
 
       $.ajax({
         url : $('.baseUrl').val() + '/api/kelompok-obat',
@@ -203,7 +205,8 @@ $(document).ready(function() {
       const datas = {
         id: getId,
         nama_grup: $('#namaKelompok').val(),
-        cabang_id: $('#selectedCabang').val()
+        cabang_id: $('#selectedCabang').val(),
+        kategori_kpi: $('#kategoriKpi').val()
       };
 
       $.ajax({
@@ -304,6 +307,7 @@ $(document).ready(function() {
               + `<td>${++idx}</td>`
               + `<td>${v.group_name}</td>`
               + `<td>${v.branch_name}</td>`
+              + `<td>${v.kpi_category ? $(`#kategoriKpi option[value=${v.kpi_category}]`).text() : '-'}</td>`
               + `<td>${v.created_by}</td>`
               + `<td>${v.created_at}</td>`
               + ((role.toLowerCase() != 'admin') ? `` : `<td>
@@ -313,7 +317,7 @@ $(document).ready(function() {
               + `</tr>`;
           });
         } else {
-          listKelompokObat += `<tr class="text-center"><td colspan="6">Tidak ada data.</td></tr>`;
+          listKelompokObat += `<tr class="text-center"><td colspan="7">Tidak ada data.</td></tr>`;
         }
         $('#list-kelompok-obat').append(listKelompokObat);
 
@@ -330,6 +334,7 @@ $(document).ready(function() {
           formConfigure();
           getId = getObj.id;
           $('#namaKelompok').val(getObj.group_name);
+          $('#kategoriKpi').val(getObj.kpi_category || '');
           $('#selectedCabang').val(getObj.branch_id); $('#selectedCabang').trigger('change');
         });
 
@@ -379,6 +384,7 @@ $(document).ready(function() {
   function refreshForm() {
     $('#namaKelompok').val(null);
     $('#selectedCabang').val(null);
+    $('#kategoriKpi').val('');
     $('#namaKelompokErr1').text(''); isValidNamaKelompok = true;
     $('#cabangErr1').text(''); isValidSelectedCabang = true;
     $('#beErr').empty(); isBeErr = false;

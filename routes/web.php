@@ -77,6 +77,10 @@ Route::get('/stock-opname', function () {
 	return view('stock-opname.index');
 });
 
+Route::get('/kpi', function () {
+	return view('kpi.index');
+});
+
 Route::get('/kategori-jasa', function () {
 	return view('layanan.kategori-jasa.index');
 });

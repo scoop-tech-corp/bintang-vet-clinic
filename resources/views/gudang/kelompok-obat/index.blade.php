@@ -23,13 +23,14 @@
             <th>No</th>
             <th class="onOrdering" data='group_name' orderby="none">Nama Kelompok <span class="fa fa-sort"></span></th>
             <th class="onOrdering" data='branch_name' orderby="none">Cabang <span class="fa fa-sort"></span></th>
+            <th class="onOrdering" data='kpi_category' orderby="none">Kategori KPI <span class="fa fa-sort"></span></th>
             <th class="onOrdering" data='created_by' orderby="none">Dibuat Oleh <span class="fa fa-sort"></span></th>
             <th class="onOrdering" data='created_at' orderby="none">Tanggal dibuat <span class="fa fa-sort"></span></th>
             <th class="columnAction">Aksi</th>
           </tr>
         </thead>
         <tbody id="list-kelompok-obat">
-          <tr class="text-center"><td colspan="6">Tidak ada data.</td></tr>
+          <tr class="text-center"><td colspan="7">Tidak ada data.</td></tr>
         </tbody>
       </table>
 
@@ -54,6 +55,6 @@
   <script src="{{ asset('plugins/jquery.fileupload-ui.js') }}"></script>
   <script src="{{ asset('plugins/jquery.fileupload-process.js') }}"></script>
   <script src="{{ asset('plugins/jquery.fileupload-validate.js') }}"></script>
-  <script src="{{ asset('main/js/gudang/kelompok-obat/kelompok-obat.js') }}"></script>  
+  <script src="{{ asset('main/js/gudang/kelompok-obat/kelompok-obat.js') }}?v={{ filemtime(public_path('main/js/gudang/kelompok-obat/kelompok-obat.js')) }}"></script>  
 @endsection
 @section('vue-content')@endsection

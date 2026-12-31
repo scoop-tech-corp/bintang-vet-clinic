@@ -26,6 +26,7 @@ class KelompokObatController extends Controller
                 'branches.id as branch_id',
                 'branches.branch_name',
                 'group_name',
+                'kpi_category',
                 'users.fullname as created_by',
                 DB::raw("DATE_FORMAT(medicine_groups.created_at, '%d %b %Y') as created_at"))
             ->where('medicine_groups.isDeleted', '=', 0);
@@ -180,6 +181,7 @@ class KelompokObatController extends Controller
 
         $validate = Validator::make($request->all(), [
             'nama_grup' => 'required|string|max:50',
+            'kategori_kpi' => 'nullable|in:' . implode(',', array_keys(MedicineGroup::KPI_CATEGORIES)),
         ]);
 
         if ($validate->fails()) {
@@ -228,6 +230,11 @@ class KelompokObatController extends Controller
             ]);
         }
 
+        // Kosong berarti mengikuti kategori kelompok bernama sama
+        if ($request->kategori_kpi) {
+            MedicineGroup::setKpiCategory([$request->nama_grup], $request->kategori_kpi);
+        }
+
         return response()->json([
             'message' => 'Berhasil menambah Kelompok Barang',
         ], 200);
@@ -244,6 +251,7 @@ class KelompokObatController extends Controller
 
         $validate = Validator::make($request->all(), [
             'nama_grup' => 'required|string|max:50',
+            'kategori_kpi' => 'nullable|in:' . implode(',', array_keys(MedicineGroup::KPI_CATEGORIES)),
             'cabang_id' => 'required|integer',
         ]);
 
@@ -286,6 +294,10 @@ class KelompokObatController extends Controller
         $medicine_groups->user_update_id = $request->user()->id;
         $medicine_groups->updated_at = \Carbon\Carbon::now();
         $medicine_groups->save();
+
+        if ($request->has('kategori_kpi')) {
+            MedicineGroup::setKpiCategory([$request->nama_grup], $request->kategori_kpi ?: null);
+        }
 
         return response()->json([
             'message' => 'Berhasil mengupdate Kelompok Obat',

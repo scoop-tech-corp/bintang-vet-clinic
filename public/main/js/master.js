@@ -81,6 +81,13 @@ $(document).ready(function() {
       location.href = $('.baseUrl').val() + '/unauthorized';
     }
 
+    // KPI dokter hanya untuk admin
+    if (role === 'admin') {
+      $('.menuKpi').show();
+    } else if (window.location.pathname === '/kpi') {
+      location.href = $('.baseUrl').val() + '/unauthorized';
+    }
+
     if (role === 'admin') {
       $('.menuPasien').show();   $('.menuPendaftaran').show();
       $('.menuDokter').show();   $('.menuTindakan').show();

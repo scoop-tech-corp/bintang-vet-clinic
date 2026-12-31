@@ -1,0 +1,99 @@
+.kpi-tabs { margin-bottom: 15px; }
+
+/* Tetap terlihat walau daftar kategori sudah digulir jauh ke bawah */
+.kpi-message { position: fixed; top: 60px; right: 15px; z-index: 1040; max-width: calc(100vw - 30px); }
+
+.kpi-toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 260px)) auto;
+  gap: 10px;
+  align-items: end;
+  justify-content: start;
+  margin-bottom: 15px;
+}
+.kpi-toolbar .form-group { margin-bottom: 0; }
+
+/* Dropdown digambar sendiri karena bawaan iPad/iPhone mengabaikan tinggi yang diatur */
+#kpi-app select.form-control {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+}
+
+.kpi-table small { display: block; color: #777; }
+.kpi-table .kpi-rank { font-weight: 700; font-size: 18px; }
+.kpi-table .kpi-score small { white-space: nowrap; }
+.kpi-table .kpi-name { overflow-wrap: anywhere; }
+.kpi-table .kpi-score span { font-weight: 700; }
+.kpi-table .kpi-total strong { font-size: 16px; color: #0073b7; }
+.kpi-table .kpi-total small { max-width: 170px; }
+
+.kpi-rules { margin-top: 15px; }
+.kpi-rules ul { margin-top: 10px; padding-left: 20px; }
+.kpi-rules li { margin-bottom: 4px; }
+
+.kpi-group-table { max-width: 900px; }
+.kpi-group-table td { vertical-align: middle !important; }
+.kpi-group-table label { margin: 0; font-weight: 400; overflow-wrap: anywhere; cursor: pointer; }
+.kpi-group-table select { min-width: 150px; }
+.kpi-check { width: 36px; }
+.kpi-used { width: 80px; text-align: right; white-space: nowrap; }
+.kpi-empty { color: #dd4b39 !important; }
+
+.kpi-visit { padding: 10px 0; border-top: 1px solid #ddd; overflow-wrap: anywhere; }
+.kpi-visit-head span { color: #777; margin-left: 6px; }
+.kpi-visit-scores { margin-top: 6px; }
+.kpi-visit-scores .label { display: inline-block; margin: 0 4px 4px 0; padding: 5px 8px; font-size: 12px; font-weight: 400; }
+
+/* Layar sentuh: nyaman ditekan, dan huruf 16px supaya iPhone tidak zoom saat mengisi */
+@media (max-width: 1199px), (pointer: coarse) {
+  #kpi-app .form-control { font-size: 16px; height: 42px; }
+  #kpi-app .btn { min-height: 42px; }
+  #kpi-app .modal-header .close { padding: 8px 12px; margin: -8px -10px 0 0; font-size: 28px; }
+  .kpi-group-table input[type=checkbox] { width: 20px; height: 20px; }
+  .kpi-group-table label { display: block; padding: 10px 0; }
+  .kpi-fill, .kpi-rules > a { display: inline-block; padding: 8px 0; }
+}
+
+/* HP dan tablet: setiap dokter menjadi kartu */
+@media (max-width: 1199px) {
+  .kpi-toolbar { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+
+  .kpi-table, .kpi-table tbody { display: block; }
+  .kpi-table { border-top: 0; }
+  .kpi-table thead { display: none; }
+  .kpi-table tbody > tr {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 6px 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    background-color: #fff !important;
+  }
+  .kpi-table tbody > tr.text-center { display: block; }
+  .kpi-table td { display: block; border: 0 !important; padding: 0 !important; white-space: normal !important; }
+  .kpi-table .kpi-score, .kpi-table .kpi-total { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; }
+  .kpi-table .kpi-score:before, .kpi-table .kpi-total:before { content: attr(data-label); flex: 1; color: #555; }
+  .kpi-table .kpi-score small { min-width: 76px; text-align: right; }
+  .kpi-table .kpi-total { border-top: 1px solid #eee !important; padding-top: 8px !important; }
+  .kpi-table .kpi-total small { max-width: 65%; text-align: right; }
+  .kpi-table .kpi-action { grid-column: 1 / -1; }
+  .kpi-table .kpi-action .btn { width: 100%; }
+}
+
+/* Tablet mendatar: dua kartu per baris */
+@media (min-width: 992px) and (max-width: 1199px) {
+  .kpi-table tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .kpi-table tbody > tr { margin-bottom: 0; }
+  .kpi-table tbody > tr.text-center { grid-column: 1 / -1; }
+}
+
+@media (max-width: 575px) {
+  .kpi-toolbar { grid-template-columns: 1fr; }
+  .kpi-toolbar .btn { width: 100%; }
+  .kpi-group-table .kpi-used { display: none; }
+  .kpi-group-table th, .kpi-group-table td { padding: 6px 4px !important; }
+}
